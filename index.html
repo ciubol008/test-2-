@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Test PKP LHS</title>
+
+<style>
+body{
+font-family: Arial;
+max-width: 900px;
+margin: auto;
+padding: 20px;
+background:#f4f6f8;
+}
+.question{
+background:white;
+padding:15px;
+margin-bottom:15px;
+border-radius:10px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+button{
+padding:15px;
+font-size:18px;
+border:none;
+background:#2e7d32;
+color:white;
+border-radius:10px;
+cursor:pointer;
+width:100%;
+}
+button:hover{
+background:#1b5e20;
+}
+#result{
+font-size:24px;
+font-weight:bold;
+text-align:center;
+margin-top:20px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Test PKP LHS</h1>
+
+<div id="quiz"></div>
+
+<button onclick="checkTest()">Zakończ test</button>
+
+<div id="result"></div>
+
+<script>
+
+const questions = [
+
+{q:`1. Rzeczywista masa hamująca hamulca ręcznego wagonów towarowych kolei 1520 mm wynosi:`,
+a:[
+`14 ton,`,
+`Jest równa masie tary wagonu.`,
+`Jest podana na ścianie bocznej wagonu.`
+],c:0},
+
+{q:`2. W wagonach kolei 1435mm w przypadku niemożliwości odczytania na tablicy przestawczej ciężaru przestawczego należy przestawić dźwignię przestawczą w położenie „ładowny”, gdy masa ogólna wagonu przypadająca na 1 oś jest:`,
+a:[
+`większa od 6 ton,`,
+`równa lub większa niż 11 ton,`,
+`większa od 10 ton.`
+],c:1},
+
+{q:`3. Jeżeli podczas uproszczonej próby hamulców stwierdzono, że hamulec ostatniego pojazdu kolejowego w pociągu nie hamuje lub nie odhamowuje, lub jeżeli próba data wynik negatywny to należy:`,
+a:[
+`dokonać próby szczegółowej pociągu,`,
+`dokonać ponownie próby uproszczonej pociągu,`,
+`dokonać próby szczegółowej dwóch ostatnich wagonów pociągu.`
+],c:0},
+
+{q:`4. Po zmianie składu pociągu, jeżeli doczepione pojazdy kolejowe stanowią więcej niż 50% składu pociągu należy wykonać`,
+a:[
+`Próbę uproszczoną hamulca na doczepionych wagonach,`,
+`Próbę szczegółową hamulca całego pociągu,`,
+`próbę uproszczoną całego pociągu.`
+],c:1},
+
+{q:`5. Po zmianie składu pociągu, jeżeli odczepione pojazdy kolejowe stanowią więcej niż 50% składu pociągu należy wykonać`,
+a:[
+`Próba hamulca nie jest wymagana,`,
+`Próbę szczegółową hamulca pociągu,`,
+`próbę uproszczoną pociągu.`
+],c:2},
+
+{q:`6. Próbę szczegółową hamulca w pociągu należy wykonać w przypadku, gdy:`,
+a:[
+`urządzenia hamulcowe w pociągu nie były zasilane sprężonym powietrzem dłużej niż 24 godz.,`,
+`postój pociągu trwał dłużej niż 12 godz.,`,
+`urządzenia hamulcowe w pociągu nie były zasilane sprężonym powietrzem do 24 godzin.`
+],c:0},
+
+{q:`7. Przy wyłączeniu zasilana sprężonym powietrzem urządzeń hamulcowych w pociągu powyżej 2 godz. i do 24 godz. należy dokonać:`,
+a:[
+`próby uproszczonej hamulca,`,
+`próby szczegółowej hamulca,`,
+`nie jest wymagana żadna próba hamulca.`
+],c:0},
+
+{q:`8. Gdy rzeczywista masa hamująca pociągu o masie 200 ton jest mniejsza od masy hamującej wymaganej i dodanie pojazdów z czynnymi hamulcami jest niemożliwe, a zmniejszenie masy ogólnej jest niepożądane należy:`,
+a:[
+`do rzeczywistej masy ogólnej pociągu należy wliczyć masę wszystkich pojazdów kolejowych w pociągu łącznie z pojazdem z napędem,`,
+`zmniejszyć prędkość pociągu, po obliczeniu rzeczywistego procentu masy hamującej,`,
+`należy wyprawić pociąg z prędkością rozkładową.`
+],c:1},
+
+{q:`9. Rzeczywista masa hamująca pociągu o masie ogólnej mniejszej od 200 ton jest:`,
+a:[
+`sumą mas hamujących wszystkich pojazdów kolejowych z czynnymi hamulcami, znajdujących się w pociągu, oprócz czynnych pojazdów kolejowych z napędem,`,
+`sumą mas hamujących wszystkich pojazdów kolejowych z czynnymi hamulcami wraz z czynnymi pojazdami kolejowymi z napędem,`,
+`sumą mas hamujących wszystkich pojazdów kolejowych z czynnymi hamulcami wraz z czynnymi pojazdami kolejowymi z napędem tylko w przypadku, gdy masa hamująca rzeczywista jest mniejsza od masy hamującej wymaganej.`
+],c:1},
+
+{q:`10. Przesyłka wyjątkowo ciężka jest to przesyłka o wadze w jednej sztuce:`,
+a:[`powyżej 98 ton,`,`powyżej 70 ton,`,`powyżej 60 ton.`],c:2},
+
+{q:`11. Rzeczywista masa hamująca czteroosiowego wagonu chłodni kolei 1520 mm z dwustronnym hamowaniem kół wynosi:`,
+a:[`33 t.`,`36 t.`,`49 t.`],c:2},
+
+{q:`12. Rzeczywista masa hamująca czteroosiowego wagonu chłodni kolei 1520 mm z jednostronnym hamowaniem kół wynosi:`,
+a:[`33 t.`,`36 t.`,`49 t.`],c:0},
+
+{q:`13. W wagonie towarowym kolei 1520mm z wyjątkiem wagonu chłodni „przy załadunku netto od 3 do 6 t/oś” posiadającym samoczynny zmieniacz siły hamowania w zależności od stopnia załadowania wagonu – „авторежим”, oraz wstawki hamulcowe z tworzywa, ustawionym w pozycji „C” – średni, rzeczywista masa hamująca wagonu z jednostronnym hamowaniem kół wynosi:`,
+a:[`33 t.`,`36 t.`,`18 t.`],c:2},
+
+{q:`14. W wagonie towarowym kolei 1520mm za wyjątkiem wagonu chłodni „przy załadunku powyżej 6 t/oś” posiadającym samoczynny zmieniacz siły hamowania w zależności od stopnia załadowania wagonu – „авторежим”, oraz wstawki hamulcowe z tworzywa, ustawionym w pozycji „C” – średni, rzeczywista masa hamująca wagonu z jednostronnym hamowaniem kół wynosi:`,
+a:[`33 t.`,`36 t.`,`18 t.`],c:1},
+
+{q:`15. W odstępstwie od Wewnętrznego Rozkładu Jazdy Pociągów wyprawienie pociągu o masie ogólnej lub długości większej niż określona w rozkładzie jazdy może mieć miejsce tylko na polecenie właściwego:`,
+a:[`dyżurnego ruchu,`,`dyspozytora,`,`dyrektora.`],c:1},
+
+{q:`16. Zgodnie z Instrukcją LHSW-4 pierwsza cyfra 2 ośmiocyfrowego systemowego numeru wagonu handlowego kolei WNP oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`kryty.`],c:2},
+
+{q:`17. Zgodnie z Instrukcją LHSW-4 pierwsza cyfra 4 ośmiocyfrowego systemowego numeru wagonu handlowego kolei WNP oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`kryty.`],c:1},
+
+{q:`18. Zgodnie z Instrukcją LHSW-4 pierwsza cyfra 6 ośmiocyfrowego systemowego numeru wagonu handlowego kolei WNP oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`kryty.`],c:0},
+
+{q:`19. Zgodnie z Instrukcją LHSW-4 pierwsza cyfra 7 ośmiocyfrowego systemowego numeru wagonu handlowego kolei WNP oznacza wagon:`,
+a:[`Izotermiczny /chłodnię/,`,`Platformę,`,`cysternę.`],c:2},
+
+{q:`20. Zgodnie z Instrukcją LHSW-4 pierwsza cyfra 8 ośmiocyfrowego systemowego numeru wagonu handlowego kolei WNP oznacza wagon:`,
+a:[`Węglarkę,`,`Platformę,`,`Izotermiczny /chłodnię/.`],c:2},
+
+{q:`21. Zgodnie z Instrukcją LHSW-4 pierwsza cyfra 5 ośmiocyfrowego systemowego numeru wagonu handlowego kolei WNP oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`wagon prywatny.`],c:2},
+
+{q:`22. Wagony kolei WNP nie posiadają oznaczeń literowych, jednak na potrzeby PKP LHS dla określenia rodzaju wagonu używamy oznaczeń literowych jak dla wagonów europejskich /1435mm/ i oznaczenie dużą literą G oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`kryty.`],c:2},
+
+{q:`23. Wagony kolei WNP nie posiadają oznaczeń literowych, jednak na potrzeby PKP LHS dla określenia rodzaju wagonu używamy oznaczeń literowych jak dla wagonów europejskich /1435mm/ i oznaczenie dużą literą R oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`kryty.`],c:1},
+
+{q:`24. Wagony kolei WNP nie posiadają oznaczeń literowych, jednak na potrzeby PKP LHS dla określenia rodzaju wagonu używamy oznaczeń literowych jak dla wagonów europejskich /1435mm/ i oznaczenie dużą literą E oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`kryty.`],c:0},
+
+{q:`25. Wagony kolei WNP nie posiadają oznaczeń literowych, jednak na potrzby PKP LHS dla określenia rodzaju wagonu używamy oznaczeń literowych jak dla wagonów europejskich /1435mm/ i oznaczenie dużą literą Z oznacza wagon:`,
+a:[`izotermiczny /chłodnię/,`,`platformę,`,`cysternę.`],c:2},
+
+{q:`26. Wagony kolei WNP nie posiadają oznaczeń literowych, jednak na potrzby PKP LHS dla określenia rodzaju wagonu używamy oznaczeń literowych jak dla wagonów europejskich /1435mm/ i oznaczenie dużą literą I oznacza wagon:`,
+a:[`węglarkę,`,`platformę,`,`izotermiczny /chłodnię/.`],c:2},
+
+{q:`27. W jednej grupie pociągu towarowego nie powinno być więcej wagonów mających tylko przewód powietrzny lub hamulec wyłączony z działania niż:`,
+a:[`dwa wagony cztero i więcej osiowe,`,`trzy wagony cztero i więcej osiowe,`,`cztery wagony cztero i więcej osiowe.`],c:0},
+
+{q:`28. Długość pociągu jest:`,
+a:[
+`suma długości wszystkich pojazdów kolejowych włączonych do pociągu, wraz z czynnymi pojazdami trakcyjnymi,`,
+`sumą długości wszystkich pojazdów kolejowych włączonych do pociągu bez czynnych pojazdów trakcyjnych,`,
+`sumą długości tylko wagonów znajdujących się w składzie pociągu.`
+],c:0},
+
+{q:`29. Jaka minimalną bezpieczną odległość należy zachować od stojącego wagonu lub grupy wagonów podczas obchodzenia?`,
+a:[`5 m,`,`10 m,`,`15 m.`],c:1},
+
+{q:`30. Czynny hamulec zespolony w pociągu muszą mieć:`,
+a:[
+`4 ostatnie wagony w pociągu a w przypadku zmiany kierunku jazdy również 4 pierwsze wagony,`,
+`pierwszy i ostatni pojazd kolejowy w pociągu,`,
+`2 ostatnie wagony w pociągu.`
+],c:1},
+
+{q:`31. Próba uproszczona hamulca w pociągu polega na:`,
+a:[
+`sprawdzeniu obecności powietrza w przewodzie głównym ostatniego wagonu w pociągu oraz sprawdzeniu zahamowania i odhamowania dwóch ostatnich wagonów w pociągu,`,
+`sprawdzeniu obecności powietrza w przewodzie głównym ostatniego pojazdu kolejowego w pociągu oraz sprawdzeniu zahamowania i odhamowania pierwszego i ostatniego pojazdu kolejowego w pociągu,`,
+`sprawdzeniu zahamowania i odhamowania ostatniego wagonu w pociągu.`
+],c:2},
+
+{q:`32. W jakim stanie odbiorca jest zobowiązany zwrócić wagon kryty po rozładunku?`,
+a:[
+`powinien mieć drzwi uchylone i zabezpieczone hakiem zarzutowym na pierwsze oczko,`,
+`drzwi powinny być otwarte,`,
+`drzwi powinny być zamknięte i zadrutowane.`
+],c:0},
+
+{q:`33. W jakim stanie odbiorca jest zobowiązany zwrócić wagon po rozładunku?`,
+a:[
+`wagon powinien być całkowicie oczyszczony i niepogorszonym stanie technicznym,`,
+`wagon powinien być umyty,`,
+`wagon może być nieoczyszczony.`
+],c:0},
+
+{q:`34. W ilu egzemplarzach sporządzamy H-1428 Protokół o stwierdzeniu uszkodzenia, braku luźnych części wagonu.`,
+a:[
+`co najmniej jeden egzemplarz,`,
+`co najmniej dwa egzemplarze,`,
+`co najmniej trzy egzemplarze.`
+],c:1},
+
+{q:`35. Jaki dokument należy sporządzić w trzech egzemplarzach na wagony wyłączone do naprawy, „handlowe obce”, stanowiący podstawę do odliczenia kosztów czynszu wagonowego za czas postoju w naprawie, lecz nie dłuższy niż 120 godzin.`,
+a:[
+`Mw-579 - Zawiadomienie o wyłączeniu z ruchu wagonów uszkodzonych,`,
+`zał. 16 do PGW - Zawiadomienie o wyłączeniu wagonu z eksploatacji,`,
+`Mw-601 - Zawiadomienie o przydatności wagonów do przewozów specjalnie dysponowanych.`
+],c:1}
+
+];
+
+function buildQuiz(){
+const quiz=document.getElementById("quiz");
+questions.forEach((q,i)=>{
+let html=`<div class="question"><b>${q.q}</b><br>`;
+q.a.forEach((ans,j)=>{
+html+=`<label><input type="radio" name="q${i}" value="${j}"> ${ans}</label><br>`;
+});
+html+=`</div>`;
+quiz.innerHTML+=html;
+});
+}
+
+function checkTest(){
+let score=0;
+questions.forEach((q,i)=>{
+let checked=document.querySelector(`input[name="q${i}"]:checked`);
+if(checked && Number(checked.value)===q.c) score++;
+});
+let percent=Math.round(score/questions.length*100);
+document.getElementById("result").innerHTML=
+`Twój wynik: ${score}/${questions.length} (${percent}%)`;
+}
+
+buildQuiz();
+
+</script>
+
+</body>
+</html>
